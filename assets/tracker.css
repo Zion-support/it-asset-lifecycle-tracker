@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, Segoe UI, sans-serif; line-height: 1.5; background: #f8fafc; color: #0f172a; }
+header { padding: 2rem 1rem; text-align: center; color: #fff; background: linear-gradient(135deg, #0b1b3a, #14306b); }
+h1, h2 { line-height: 1.18; }
+h1 { margin: 0; }
+header p { color: #e2e8f0; }
+.languages { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem .6rem; }
+.languages a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .35rem; color: #bfdbfe; }
+.languages [aria-current="page"] { font-weight: 700; color: #fff; }
+main { width: min(100%, 55rem); margin-inline: auto; padding: 1.25rem 1rem; }
+.card { margin-block-end: 1rem; padding: 1rem; border: 1px solid #dbe3ef; border-radius: .65rem; background: #fff; }
+.card h2 { margin-top: 0; }
+.badge { display: inline-block; padding: .12rem .65rem; margin-block-end: .55rem; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: .82rem; font-weight: 650; }
+button { min-height: 44px; max-width: 100%; padding: .55rem .9rem; background: #22c55e; border: 1px solid #14833a; border-radius: .5rem; color: #052e16; font: inherit; font-weight: 700; cursor: pointer; }
+button[hidden] { display: none; }
+:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+header :focus-visible { outline-color: #fef08a; }
+#sample-status { margin-block: .4rem; }
+#sample-status:empty { margin: 0; }
+table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: .8rem; font-size: .92rem; }
+caption { color: #334155; font-weight: 650; text-align: left; padding-block-end: .3rem; }
+td, th { padding: .45rem .3rem; border-bottom: 1px solid #dbe3ef; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+thead th { background: #f1f5f9; }
+thead th:nth-child(1) { width: 31%; }
+thead th:nth-child(2) { width: 15%; }
+thead th:nth-child(3) { width: 24%; }
+a { color: #1d4ed8; }
+.return a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
+footer { padding: 1rem; text-align: center; font-size: .88rem; color: #475569; }
+@media (max-width: 27rem) { table { font-size: .83rem; } td, th { padding: .35rem .25rem; } }

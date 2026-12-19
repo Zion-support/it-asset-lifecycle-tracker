@@ -1,0 +1,86 @@
+"""Verify the public-style routes without reaching any live site."""
+from pathlib import Path
+import unittest
+from urllib.parse import urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+ORIGIN = "https://ziontechgroup.com"
+BASE = "/it-asset-lifecycle-tracker/"
+LANGUAGES = {"en": "en", "pt": "pt-BR", "es": "es", "fr": "fr", "de": "de"}
+DESTINATIONS = {
+    code: ORIGIN + BASE + ("" if code == "en" else f"{code}/")
+    for code in LANGUAGES
+}
+
+
+class TrackerBrowserTests(unittest.TestCase):
+    def test_native_pages_and_keyboard_navigation(self):
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+
+            def offline_route(route):
+                url = urlsplit(route.request.url)
+                if route.request.method == "GET" and url.netloc == "ziontechgroup.com":
+                    if url.path.startswith(BASE):
+                        relative = url.path.removeprefix(BASE)
+                        target = ROOT / (relative + "index.html" if not relative or relative.endswith("/") else relative)
+                        if target.is_file():
+                            types = {".css": "text/css", ".js": "text/javascript", ".html": "text/html"}
+                            route.fulfill(path=target, content_type=types[target.suffix] + "; charset=utf-8")
+                            return
+                    for code, lang in LANGUAGES.items():
+                        if url.path == f"/zion-app-network/directory-{code}.html":
+                            route.fulfill(body=f'<html lang="{lang}"><h1>Directory fixture</h1></html>',
+                                          content_type="text/html; charset=utf-8")
+                            return
+                route.abort()
+
+            for width, height in ((390, 640), (1366, 768)):
+                with browser.new_context(viewport={"width": width, "height": height}) as context:
+                    context.route("**/*", offline_route)
+                    page = context.new_page()
+                    previous = None
+                    for code, lang in LANGUAGES.items():
+                        with self.subTest(lang=lang, width=width):
+                            url = DESTINATIONS[code]
+                            self.assertEqual(page.goto(url).status, 200)
+                            expect(page.locator("html")).to_have_attribute("lang", lang)
+                            expect(page.locator('link[rel="canonical"]')).to_have_attribute("href", url)
+                            expect(page.locator('link[hreflang="x-default"]')).to_have_attribute("href", DESTINATIONS["en"])
+                            expect(page.locator("nav a[aria-current=page]")).to_have_attribute("lang", lang)
+                            for alternate, tag in LANGUAGES.items():
+                                expect(page.locator(f'link[rel="alternate"][hreflang="{tag}"]')).to_have_attribute(
+                                    "href", DESTINATIONS[alternate])
+                            expect(page.locator("form, input, textarea, select")).to_have_count(0)
+                            expect(page.locator("#sample-results tbody tr")).to_have_count(5)
+                            expect(page.locator("#sample-results tbody th[scope=row]")).to_have_count(5)
+                            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                            limit = page.locator("#sample-limits").inner_text()
+                            self.assertNotEqual(previous, limit)
+                            previous = limit
+                            button = page.locator("#show-sample")
+                            expect(button).to_be_visible()
+                            before = page.locator("tbody").inner_text()
+                            button.press("Enter")
+                            expect(button).to_be_focused()
+                            expect(page.locator("#sample-status")).to_have_text(button.get_attribute("data-status"))
+                            self.assertEqual(page.locator("tbody").inner_text(), before)
+                            self.assertTrue(page.evaluate("localStorage.length === 0 && sessionStorage.length === 0"))
+                            next_code = list(LANGUAGES)[(list(LANGUAGES).index(code) + 1) % len(LANGUAGES)]
+                            page.locator(f'nav a[hreflang="{LANGUAGES[next_code]}"]').press("Enter")
+                            expect(page).to_have_url(DESTINATIONS[next_code])
+                            expect(page.locator("html")).to_have_attribute("lang", LANGUAGES[next_code])
+                            page.locator(f'nav a[hreflang="{lang}"]').press("Enter")
+                            expect(page).to_have_url(url)
+                            directory = ORIGIN + f"/zion-app-network/directory-{code}.html"
+                            back = page.locator("a.directory-return")
+                            expect(back).to_have_attribute("href", directory)
+                            back.press("Enter")
+                            expect(page).to_have_url(directory)
+                            expect(page.locator("html")).to_have_attribute("lang", lang)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

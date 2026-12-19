@@ -1,20 +1,69 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IT Asset Lifecycle Tracker — Zion Tech Group</title><meta name="description" content="Track IT assets from purchase to disposal with refresh forecasts, warranty dates and cost of ownership.">
-<style>body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f8fafc;color:#0f172a}header{background:linear-gradient(135deg,#0b1b3a,#14306b);color:#fff;padding:36px 20px;text-align:center}header h1{margin:0 0 8px}header p{color:#cbd5e1}nav a{color:#93c5fd;margin:0 8px;text-decoration:none;font-size:.85rem;font-weight:600}main{max-width:880px;margin:0 auto;padding:28px 20px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:18px;margin-bottom:16px}button{background:#22c55e;border:0;color:#052e16;padding:10px 20px;border-radius:8px;font-weight:700;cursor:pointer;margin:8px 0}table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:7px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:.9rem}th{background:#f1f5f9}footer{text-align:center;color:#64748b;font-size:.8rem;padding:20px}footer a{color:#2563eb}.badge{display:inline-block;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:600}</style></head><body>
-<header><h1>IT Asset Lifecycle Tracker</h1><p>From purchase to disposal — every asset, warranty and refresh date in one view.</p>
-<nav><a href="https://ziontechgroup.com">Zion Tech Group</a><a href="https://zion-support.github.io/apps/">App Showcase</a><a href="https://github.com/Zion-support/zion-app-network">App Network Hub</a><a href="https://github.com/Zion-support/it-asset-lifecycle-tracker">GitHub</a></nav></header>
-<main>
-<div class="card"><span class="badge">IT</span><h2>Interactive demo</h2>
-<p>Sample data below — click the button to run the analysis.</p>
-<button onclick="run()">Forecast refresh</button><div id="out"></div></div>
-<div class="card"><h2>About</h2><p>Track IT assets from purchase to disposal with refresh forecasts, warranty dates and cost of ownership.</p><ul><li>Full lifecycle states: ordered → active → retired</li><li>Warranty/EOSL alerts and refresh forecast</li><li>TCO per asset class</li></ul>
-<p>Need this customized or integrated? <a href="https://ziontechgroup.com/discovery/">Book a free Discovery Call</a>.</p></div>
-<div class="card"><h2>Related apps in the network</h2><ul><li><a href="https://zion-support.github.io/asset-lifecycle-tracker/">Asset Lifecycle Tracker</a></li><li><a href="https://zion-support.github.io/zion-ai-warranty-tracker/">Zion AI Warranty Tracker</a></li><li><a href="https://zion-support.github.io/it-staffing-calculator/">IT Staffing Calculator</a></li><li><a href="https://zion-support.github.io/apps/">Full App Showcase →</a></li></ul></div>
-</main>
-<footer>Part of the <a href="https://zion-support.github.io/apps/">Zion AI App Network</a> · <a href="https://ziontechgroup.com">ziontechgroup.com</a> · <a href="https://github.com/Zion-support/zion-app-network">Master directory</a></footer>
-<script>
-const data=[["Dell Latitude 5440 ×120","2.1 yrs","Active","🟢 Keep"],["HP EliteDesk G8 ×45","4.6 yrs","Expired","🔴 Refresh Q1"],["PowerEdge R750 ×6","3.2 yrs","Active","🟡 Extend warranty"],["MacBook Pro M2 ×30","1.4 yrs","Active","🟢 Keep"],["HPE MSL tape lib","6.8 yrs","EOSL","🔴 Replace"]];
-function run(){let h='<table><tr><th>Asset</th><th>Age</th><th>Warranty</th><th>Verdict</th></tr>';for(const r of data){h+='<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>';}document.getElementById('out').innerHTML=h+'</table>';}
-run();
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IT Asset Lifecycle Tracker | Zion Tech Group</title>
+  <meta name="description" content="Example: reviewing which IT assets to keep, renew or replace.">
+  <link rel="canonical" href="https://ziontechgroup.com/it-asset-lifecycle-tracker/">
+  <link rel="alternate" hreflang="en" href="https://ziontechgroup.com/it-asset-lifecycle-tracker/">
+  <link rel="alternate" hreflang="pt-BR" href="https://ziontechgroup.com/it-asset-lifecycle-tracker/pt/">
+  <link rel="alternate" hreflang="es" href="https://ziontechgroup.com/it-asset-lifecycle-tracker/es/">
+  <link rel="alternate" hreflang="fr" href="https://ziontechgroup.com/it-asset-lifecycle-tracker/fr/">
+  <link rel="alternate" hreflang="de" href="https://ziontechgroup.com/it-asset-lifecycle-tracker/de/">
+  <link rel="alternate" hreflang="x-default" href="https://ziontechgroup.com/it-asset-lifecycle-tracker/">
+  <link rel="stylesheet" href="assets/tracker.css">
+  <script src="assets/tracker.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>IT Asset Lifecycle Tracker</h1>
+    <p>Example: reviewing which IT assets to keep, renew or replace.</p>
+    <nav class="languages" aria-label="Languages">
+      <a href="https://ziontechgroup.com/it-asset-lifecycle-tracker/" lang="en" hreflang="en" aria-current="page">English</a>
+      <a href="https://ziontechgroup.com/it-asset-lifecycle-tracker/pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a>
+      <a href="https://ziontechgroup.com/it-asset-lifecycle-tracker/es/" lang="es" hreflang="es">Español</a>
+      <a href="https://ziontechgroup.com/it-asset-lifecycle-tracker/fr/" lang="fr" hreflang="fr">Français</a>
+      <a href="https://ziontechgroup.com/it-asset-lifecycle-tracker/de/" lang="de" hreflang="de">Deutsch</a>
+    </nav>
+  </header>
+  <main>
+    <section class="card" aria-labelledby="demo">
+      <span class="badge">IT</span>
+      <h2 id="demo">Fictional lifecycle review</h2>
+      <p id="sample-limits">Five fictional records show how asset age and warranty status can inform a replacement review. The table and suggested actions are fixed and run only in this browser. It does not calculate forecasts or ownership costs, check warranties, or send data.</p>
+      <button type="button" id="show-sample" aria-controls="sample-results" data-status="Fictional review displayed." hidden>Review sample forecast</button>
+      <p id="sample-status" role="status" aria-atomic="true"></p>
+      <div id="sample-results">
+        <table aria-describedby="sample-limits">
+          <caption>Five fictional assets</caption>
+          <thead><tr><th scope="col">Asset</th><th scope="col">Age</th><th scope="col">Warranty or support</th><th scope="col">Suggested action</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Dell Latitude 5440 ×120</th><td>2.1 years</td><td>Active</td><td><span aria-hidden="true">🟢</span> Keep</td></tr>
+            <tr><th scope="row">HP EliteDesk G8 ×45</th><td>4.6 years</td><td>Expired</td><td><span aria-hidden="true">🔴</span> Refresh in Q1</td></tr>
+            <tr><th scope="row">PowerEdge R750 ×6</th><td>3.2 years</td><td>Active</td><td><span aria-hidden="true">🟡</span> Review warranty extension</td></tr>
+            <tr><th scope="row">MacBook Pro M2 ×30</th><td>1.4 years</td><td>Active</td><td><span aria-hidden="true">🟢</span> Keep</td></tr>
+            <tr><th scope="row">HPE MSL</th><td>6.8 years</td><td>End of support</td><td><span aria-hidden="true">🔴</span> Replace</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="about">
+      <h2 id="about">About this example</h2>
+      <p>Use the sample to see what a device review might record. Verify dates, warranty and support with your own authorized sources before making a decision.</p>
+      <p><a href="https://ziontechgroup.com/en/discovery/">Free online Discovery</a></p>
+    </section>
+    <section class="card" aria-labelledby="related">
+      <h2 id="related">Related apps</h2>
+      <ul>
+        <li><a href="https://zion-support.github.io/asset-lifecycle-tracker/">Asset Lifecycle Tracker</a></li>
+        <li><a href="https://zion-support.github.io/zion-ai-warranty-tracker/">Zion AI Warranty Tracker</a></li>
+        <li><a href="https://zion-support.github.io/it-staffing-calculator/">IT Staffing Calculator</a></li>
+        <li><a href="https://zion-support.github.io/apps/">Full App Showcase</a></li>
+      </ul>
+    </section>
+    <p class="return"><a class="directory-return" href="https://ziontechgroup.com/zion-app-network/directory-en.html" hreflang="en">← Back to the App Network directory</a></p>
+  </main>
+  <footer>Zion App Network · <a href="https://ziontechgroup.com/en/">Zion Tech Group</a> · <a href="https://github.com/Zion-support/it-asset-lifecycle-tracker">Source on GitHub</a></footer>
+</body>
+</html>
