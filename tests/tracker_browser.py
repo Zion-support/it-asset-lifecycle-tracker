@@ -19,7 +19,6 @@ class TrackerBrowserTests(unittest.TestCase):
     def test_native_pages_and_keyboard_navigation(self):
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
-            self.addCleanup(browser.close)
 
             def offline_route(route):
                 url = urlsplit(route.request.url)
