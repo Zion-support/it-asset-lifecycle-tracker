@@ -13,6 +13,11 @@ DESTINATIONS = {
     code: ORIGIN + BASE + ("" if code == "en" else f"{code}/")
     for code in LANGUAGES
 }
+RMA_BASE = "/zion-ai-rma-tracker/"
+RMA_PATHS = {
+    code: RMA_BASE + ("" if code == "en" else f"index-{lang.lower()}.html")
+    for code, lang in LANGUAGES.items()
+}
 
 
 class TrackerBrowserTests(unittest.TestCase):
@@ -31,6 +36,13 @@ class TrackerBrowserTests(unittest.TestCase):
                             route.fulfill(path=target, content_type=types[target.suffix] + "; charset=utf-8")
                             return
                     for code, lang in LANGUAGES.items():
+                        if url.path == RMA_PATHS[code]:
+                            route.fulfill(
+                                body=f'<html lang="{lang}"><h1>RMA fixture</h1>'
+                                     f'<h2 id="rma-example" tabindex="-1">Checklist fixture</h2></html>',
+                                content_type="text/html; charset=utf-8",
+                            )
+                            return
                         if url.path == f"/zion-app-network/directory-{code}.html":
                             route.fulfill(body=f'<html lang="{lang}"><h1>Directory fixture</h1></html>',
                                           content_type="text/html; charset=utf-8")
@@ -73,6 +85,21 @@ class TrackerBrowserTests(unittest.TestCase):
                             expect(page).to_have_url(DESTINATIONS[next_code])
                             expect(page.locator("html")).to_have_attribute("lang", LANGUAGES[next_code])
                             page.locator(f'nav a[hreflang="{lang}"]').press("Enter")
+                            expect(page).to_have_url(url)
+                            rma = page.locator('section[aria-labelledby="related"] a.rma-example')
+                            expect(rma).to_have_count(1)
+                            expect(rma).to_have_attribute("hreflang", lang)
+                            rma_url = ORIGIN + RMA_PATHS[code] + "#rma-example"
+                            expect(rma).to_have_attribute("href", rma_url)
+                            related = page.locator('section[aria-labelledby="related"] a')
+                            expect(related).to_have_count(5)
+                            related.nth(3).press("Tab")
+                            expect(rma).to_be_focused()
+                            rma.press("Enter")
+                            expect(page).to_have_url(rma_url)
+                            expect(page.locator("html")).to_have_attribute("lang", lang)
+                            expect(page.locator("h2#rma-example")).to_be_focused()
+                            page.go_back()
                             expect(page).to_have_url(url)
                             directory = ORIGIN + f"/zion-app-network/directory-{code}.html"
                             back = page.locator("a.directory-return")
