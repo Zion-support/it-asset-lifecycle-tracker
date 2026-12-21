@@ -20,6 +20,14 @@ RMA_PATHS = {
 }
 
 
+STAFFING_LEGACY = "https://zion-support.github.io/it-staffing-calculator/"
+STAFFING_BASE = "/it-staffing-calculator/"
+STAFFING_PAGES = {
+    code: STAFFING_BASE + ("" if code == "en" else f"index-{lang.lower()}.html")
+    for code, lang in LANGUAGES.items()
+}
+
+
 class TrackerBrowserTests(unittest.TestCase):
     def test_native_pages_and_keyboard_navigation(self):
         with sync_playwright() as playwright:
@@ -36,6 +44,12 @@ class TrackerBrowserTests(unittest.TestCase):
                             route.fulfill(path=target, content_type=types[target.suffix] + "; charset=utf-8")
                             return
                     for code, lang in LANGUAGES.items():
+                        if url.path == STAFFING_PAGES[code]:
+                            route.fulfill(
+                                body=f'<html lang="{lang}"><h1>Staffing fixture</h1></html>',
+                                content_type="text/html; charset=utf-8",
+                            )
+                            return
                         if url.path == RMA_PATHS[code]:
                             route.fulfill(
                                 body=f'<html lang="{lang}"><h1>RMA fixture</h1>'
@@ -93,6 +107,19 @@ class TrackerBrowserTests(unittest.TestCase):
                             expect(rma).to_have_attribute("href", rma_url)
                             related = page.locator('section[aria-labelledby="related"] a')
                             expect(related).to_have_count(5)
+                            staffing = related.nth(2)
+                            staffing_url = ORIGIN + STAFFING_PAGES[code]
+                            expect(staffing).to_have_attribute("href", STAFFING_LEGACY if code == "en" else staffing_url)
+                            self.assertEqual(staffing.get_attribute("hreflang"), None if code == "en" else lang)
+                            related.nth(1).press("Tab")
+                            expect(staffing).to_be_focused()
+                            # English's original external redirect is checked live, not replayed offline.
+                            if code != "en":
+                                staffing.press("Enter")
+                                expect(page).to_have_url(staffing_url)
+                                expect(page.locator("html")).to_have_attribute("lang", lang)
+                                page.go_back()
+                                expect(page).to_have_url(url)
                             related.nth(3).press("Tab")
                             expect(rma).to_be_focused()
                             rma.press("Enter")
