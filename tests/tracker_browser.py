@@ -148,12 +148,18 @@ class TrackerBrowserTests(unittest.TestCase):
                             expect(page).to_have_url(warranty_url)
                             expect(page.locator("html")).to_have_attribute("lang", lang)
                             expect(page.locator('link[rel="canonical"]')).to_have_attribute("href", ORIGIN + WARRANTY_PATHS[code])
-                            # The live Warranty Lens heading has tabindex="-1" in all five locales;
-                            # Chromium focuses it natively on fragment navigation. Preserve that
-                            # assertion and verify the next Tab enters the actual following RMA link.
+                            # Scope: Chromium. Verified on all five live Warranty Lens destinations
+                            # via the RMA link: the H2 has tabindex="-1" and receives native fragment
+                            # focus before the next Tab. Observe activeElement only; never set focus.
                             heading = page.locator("h2#warranty-example")
                             expect(heading).to_have_attribute("tabindex", "-1")
-                            expect(heading).to_be_focused()
+                            page.wait_for_function(
+                                'document.activeElement === document.querySelector("h2#warranty-example")',
+                                timeout=5000,
+                            )
+                            self.assertEqual(page.evaluate(
+                                '[document.activeElement.tagName, document.activeElement.id]'
+                            ), ["H2", "warranty-example"])
                             page.keyboard.press("Tab")
                             following = page.locator("#rma-example-link")
                             expect(following).to_be_focused()
