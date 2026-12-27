@@ -42,6 +42,56 @@ STAFFING_PAGES = {
 }
 
 
+EDITION_COPY = {
+    "en": (
+        "January 12, 2027",
+        "January 13, 2032",
+        "if eligible and enrolled",
+        "not ordinary product support",
+        "human verification",
+        "Do not include product keys",
+    ),
+    "pt": (
+        "12 de janeiro de 2027",
+        "13 de janeiro de 2032",
+        "elegibilidade e adesão",
+        "não o suporte normal",
+        "verificação humana",
+        "Não inclua chaves de produto",
+    ),
+    "es": (
+        "12 de enero de 2027",
+        "13 de enero de 2032",
+        "se cumplen los requisitos y se formaliza la inscripción",
+        "no el soporte normal",
+        "verificación humana",
+        "No incluyas claves de producto",
+    ),
+    "fr": (
+        "12 janvier 2027",
+        "13 janvier 2032",
+        "sous réserve d’éligibilité et d’inscription",
+        "sans rétablir le support normal",
+        "vérification humaine",
+        "N’incluez ni clés de produit",
+    ),
+    "de": (
+        "12. Januar 2027",
+        "13. Januar 2032",
+        "bei Berechtigung und Teilnahme",
+        "keinen regulären Produktsupport",
+        "von einer Person prüfen",
+        "Keine Produktschlüssel",
+    ),
+}
+EDITION_SOURCES = [
+    "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/deployment/volume-license",
+    "https://learn.microsoft.com/en-us/lifecycle/products/windows-10-enterprise-ltsc-2021",
+    "https://learn.microsoft.com/en-us/lifecycle/products/windows-10-iot-enterprise-ltsc-2021",
+    "https://techcommunity.microsoft.com/blog/Windows-ITpro-blog/plan-for-windows-10-enterprise-ltsc-2021-end-of-support/4539866",
+]
+
+
 class TrackerBrowserTests(unittest.TestCase):
     def test_native_pages_and_keyboard_navigation(self):
         with sync_playwright() as playwright:
@@ -106,6 +156,54 @@ class TrackerBrowserTests(unittest.TestCase):
                             expect(page.locator("form, input, textarea, select")).to_have_count(0)
                             expect(page.locator("#sample-results tbody tr")).to_have_count(5)
                             expect(page.locator("#sample-results tbody th[scope=row]")).to_have_count(5)
+                            edition = page.locator('section[aria-labelledby="edition-example"]')
+                            expect(edition).to_have_count(1)
+                            expect(edition.locator("h2#edition-example")).to_have_attribute("tabindex", "-1")
+                            expect(edition.locator("h3")).to_have_count(3)
+                            expect(edition.locator("li[id]")).to_have_count(3)
+                            enterprise = edition.locator("#edition-enterprise")
+                            iot = edition.locator("#edition-iot")
+                            unknown = edition.locator("#edition-unknown")
+                            expect(enterprise.locator("h3")).to_contain_text("EnterpriseS")
+                            expect(iot.locator("h3")).to_contain_text("IoTEnterpriseS")
+                            expect(enterprise).to_contain_text("Windows 10 Enterprise LTSC 2021")
+                            expect(iot).to_contain_text("Windows 10 IoT Enterprise LTSC 2021")
+                            for record in (enterprise, iot):
+                                expect(record).to_contain_text("19044")
+                            end, extended, eligible, limited, verify, privacy = EDITION_COPY[code]
+                            expect(enterprise).to_contain_text(end)
+                            expect(enterprise).to_contain_text(eligible)
+                            expect(enterprise).to_contain_text(limited)
+                            expect(iot).to_contain_text(extended)
+                            expect(unknown).to_contain_text("Windows 10")
+                            expect(unknown).to_contain_text(verify)
+                            self.assertNotIn("2027", unknown.inner_text())
+                            self.assertNotIn("2032", unknown.inner_text())
+                            expect(edition.locator("#edition-evidence")).to_contain_text(privacy)
+                            expect(edition.locator("button, form, input, select, textarea")).to_have_count(0)
+                            sources = edition.locator("a")
+                            expect(sources).to_have_count(4)
+                            for idx, source_url in enumerate(EDITION_SOURCES):
+                                source = sources.nth(idx)
+                                expect(source).to_have_attribute("href", source_url)
+                                expect(source).to_have_attribute("hreflang", "en")
+                            # Navigate the public-style fragment using the real browser;
+                            # verify native focus followed by keyboard traversal.
+                            expect(page.locator("h2#edition-example")).to_be_visible()
+                            fragment_url = url + "#edition-example"
+                            page.goto(fragment_url)
+                            expect(page).to_have_url(fragment_url)
+                            heading = page.locator("h2#edition-example")
+                            page.wait_for_function(
+                                'document.activeElement === document.querySelector("h2#edition-example")',
+                                timeout=5000,
+                            )
+                            expect(heading).to_be_focused()
+                            for idx in range(4):
+                                page.keyboard.press("Tab")
+                                expect(sources.nth(idx)).to_be_focused()
+                            page.goto(url)
+                            expect(page).to_have_url(url)
                             self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                             limit = page.locator("#sample-limits").inner_text()
                             self.assertNotEqual(previous, limit)
