@@ -67,7 +67,10 @@ class TrackerBrowserTests(unittest.TestCase):
                         if url.path == WARRANTY_PATHS[code]:
                             route.fulfill(
                                 body=f'<html lang="{lang}"><head><link rel="canonical" href="{ORIGIN + WARRANTY_PATHS[code]}"></head>'
-                                     f'<body><h1>Warranty fixture</h1><h2 id="warranty-example" tabindex="-1">Evidence fixture</h2></body></html>',
+                                     f'<body><h1>Warranty fixture</h1><section aria-labelledby="warranty-example">'
+                                     f'<h2 id="warranty-example" tabindex="-1">Evidence fixture</h2><p>Fictional evidence fixture</p>'
+                                     f'<p><a id="rma-example-link" href="{ORIGIN + RMA_PATHS[code]}#rma-example" hreflang="{lang}">'
+                                     'RMA fixture link</a></p></section></body></html>',
                                 content_type="text/html; charset=utf-8",
                             )
                             return
@@ -145,7 +148,17 @@ class TrackerBrowserTests(unittest.TestCase):
                             expect(page).to_have_url(warranty_url)
                             expect(page.locator("html")).to_have_attribute("lang", lang)
                             expect(page.locator('link[rel="canonical"]')).to_have_attribute("href", ORIGIN + WARRANTY_PATHS[code])
-                            expect(page.locator("h2#warranty-example")).to_be_focused()
+                            # The live Warranty Lens heading has tabindex="-1" in all five locales;
+                            # Chromium focuses it natively on fragment navigation. Preserve that
+                            # assertion and verify the next Tab enters the actual following RMA link.
+                            heading = page.locator("h2#warranty-example")
+                            expect(heading).to_have_attribute("tabindex", "-1")
+                            expect(heading).to_be_focused()
+                            page.keyboard.press("Tab")
+                            following = page.locator("#rma-example-link")
+                            expect(following).to_be_focused()
+                            expect(following).to_have_attribute("href", rma_url)
+                            expect(page).to_have_url(warranty_url)
                             page.go_back()
                             expect(page).to_have_url(url)
                             self.assertEqual(page.locator("tbody").inner_text(), before)
