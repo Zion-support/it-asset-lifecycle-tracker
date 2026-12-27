@@ -20,6 +20,20 @@ RMA_PATHS = {
 }
 
 
+WARRANTY_BASE = "/warranty-lens/"
+WARRANTY_PATHS = {
+    code: WARRANTY_BASE + ("" if code == "en" else f"index-{lang.lower()}.html")
+    for code, lang in LANGUAGES.items()
+}
+WARRANTY_COPY = {
+    'en': ('Review the fictional warranty evidence example', 'Use the checklist to organize evidence before relying on warranty coverage. It is read-only: it does not verify coverage or transfer any data from this sample.'),
+    'pt': ('Revisar o exemplo fictício de evidências de garantia', 'Use o checklist para organizar evidências antes de considerar a cobertura da garantia. É apenas para leitura: não verifica a cobertura nem transfere dados deste exemplo.'),
+    'es': ('Revisar el ejemplo ficticio de evidencias de garantía', 'Usa la lista para organizar las evidencias antes de dar por válida la cobertura de la garantía. Es solo de lectura: no verifica la cobertura ni transfiere datos de este ejemplo.'),
+    'fr': ('Examiner l’exemple fictif de justificatifs de garantie', 'Utilisez la liste pour organiser les justificatifs avant de considérer la garantie comme acquise. Elle est en lecture seule : elle ne vérifie pas la couverture et ne transfère aucune donnée de cet exemple.'),
+    'de': ('Fiktives Beispiel für Garantienachweise prüfen', 'Nutzen Sie die Checkliste, um Nachweise zu ordnen, bevor Sie sich auf eine Garantieabdeckung verlassen. Sie dient nur zum Lesen: Sie prüft die Abdeckung nicht und überträgt keine Daten aus diesem Beispiel.'),
+}
+
+
 STAFFING_LEGACY = "https://zion-support.github.io/it-staffing-calculator/"
 STAFFING_BASE = "/it-staffing-calculator/"
 STAFFING_PAGES = {
@@ -47,6 +61,13 @@ class TrackerBrowserTests(unittest.TestCase):
                         if url.path == STAFFING_PAGES[code]:
                             route.fulfill(
                                 body=f'<html lang="{lang}"><h1>Staffing fixture</h1></html>',
+                                content_type="text/html; charset=utf-8",
+                            )
+                            return
+                        if url.path == WARRANTY_PATHS[code]:
+                            route.fulfill(
+                                body=f'<html lang="{lang}"><head><link rel="canonical" href="{ORIGIN + WARRANTY_PATHS[code]}"></head>'
+                                     f'<body><h1>Warranty fixture</h1><h2 id="warranty-example" tabindex="-1">Evidence fixture</h2></body></html>',
                                 content_type="text/html; charset=utf-8",
                             )
                             return
@@ -105,13 +126,38 @@ class TrackerBrowserTests(unittest.TestCase):
                             expect(rma).to_have_attribute("hreflang", lang)
                             rma_url = ORIGIN + RMA_PATHS[code] + "#rma-example"
                             expect(rma).to_have_attribute("href", rma_url)
-                            related = page.locator('section[aria-labelledby="related"] a')
+                            expect(page.locator('section[aria-labelledby="related"] a')).to_have_count(6)
+                            related = page.locator('section[aria-labelledby="related"] a:not(.warranty-evidence)')
                             expect(related).to_have_count(5)
+                            warranty = page.locator('section[aria-labelledby="related"] a.warranty-evidence')
+                            expect(warranty).to_have_count(1)
+                            warranty_url = ORIGIN + WARRANTY_PATHS[code] + "#warranty-example"
+                            expect(warranty).to_have_attribute("href", warranty_url)
+                            expect(warranty).to_have_attribute("lang", lang)
+                            expect(warranty).to_have_attribute("hreflang", lang)
+                            expect(warranty).to_have_attribute("aria-describedby", "warranty-evidence-note")
+                            expect(warranty).to_have_text(WARRANTY_COPY[code][0])
+                            expect(page.locator("#warranty-evidence-note")).to_have_text(WARRANTY_COPY[code][1])
+                            self.assertEqual(urlsplit(warranty_url).query, "")
+                            related.nth(1).press("Tab")
+                            expect(warranty).to_be_focused()
+                            warranty.press("Enter")
+                            expect(page).to_have_url(warranty_url)
+                            expect(page.locator("html")).to_have_attribute("lang", lang)
+                            expect(page.locator('link[rel="canonical"]')).to_have_attribute("href", ORIGIN + WARRANTY_PATHS[code])
+                            expect(page.locator("h2#warranty-example")).to_be_focused()
+                            page.go_back()
+                            expect(page).to_have_url(url)
+                            self.assertEqual(page.locator("tbody").inner_text(), before)
+                            self.assertTrue(page.evaluate("localStorage.length === 0 && sessionStorage.length === 0"))
+
                             staffing = related.nth(2)
                             staffing_url = ORIGIN + STAFFING_PAGES[code]
                             expect(staffing).to_have_attribute("href", STAFFING_LEGACY if code == "en" else staffing_url)
                             self.assertEqual(staffing.get_attribute("hreflang"), None if code == "en" else lang)
                             related.nth(1).press("Tab")
+                            expect(warranty).to_be_focused()
+                            page.keyboard.press("Tab")
                             expect(staffing).to_be_focused()
                             # English's original external redirect is checked live, not replayed offline.
                             if code != "en":
